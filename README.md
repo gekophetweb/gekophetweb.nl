@@ -96,7 +96,7 @@ docker compose ps
 
 Both `gekophetweb-web` and `gekophetweb-tunnel` should be `Up`, and the web container should be `(healthy)`.
 
-- Local: open http://localhost:8080. The site is only reachable from the server itself on this port.
+- Local: open http://localhost:8080 (or the port you set as `WEB_PORT` in `.env`). The site is only reachable from the server itself on this port.
 - Tunnel: `docker compose logs cloudflared` should show `Registered tunnel connection`. In Cloudflare, the tunnel status should be **Healthy**.
 - Public: open https://gekophetweb.nl.
 
@@ -179,7 +179,7 @@ Docker Desktop runs per user, so the task only runs while you are signed in to W
 
 - **The tunnel container keeps restarting.** `TUNNEL_TOKEN` is missing or wrong. Check `.env`, then run `docker compose up -d` again.
 - **Cloudflare shows error 502 or "Bad gateway".** The public hostname's service URL must be `http://web:8080`, not `localhost`. Check that the web container is healthy with `docker compose ps`.
-- **Port 8080 is already in use.** Change the left side of the port mapping in `docker-compose.yml`, for example `"127.0.0.1:8081:8080"`. The tunnel does not use this port.
+- **Port 8080 is already in use.** Set another port in `.env`, for example `WEB_PORT=8081`, then run `docker compose up -d` again. The tunnel does not use this port.
 - **Changes to the site don't appear.** The site is baked into the image, so rebuild with `docker compose up -d --build`. Cloudflare may also cache pages; purge the cache in the dashboard if needed.
 
 ## Project subdomains
