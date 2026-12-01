@@ -281,6 +281,32 @@ img { max-width: 100%; display: block; }
 .card .url span { transition: transform .2s; }
 .card:hover .url span { transform: translateX(4px); }
 
+/* Planned / under construction: not clickable */
+.card.planned { cursor: default; border-style: dashed; }
+.card.planned .icon,
+.card.planned h3,
+.card.planned p { opacity: .6; }
+.card.planned .url { color: var(--muted); }
+.card.planned:hover {
+  transform: none;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.card.planned:hover::after { opacity: .12; transform: none; }
+
+.card .badge {
+  position: absolute;
+  top: 18px; right: 18px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
 /* ---------- Legal pages ---------- */
 .legal { padding: 64px 0 80px; }
 
