@@ -9,6 +9,8 @@ site/               Static website (index, privacy, terms, 404, assets)
 nginx.conf          nginx config: clean URLs, security headers, /healthz
 Dockerfile          nginx-unprivileged image with the site baked in
 docker-compose.yml  web + cloudflared (cloudflared tracks :latest, not version-locked)
+update.sh           Nightly update script for Linux / macOS (cron)
+update.ps1          Nightly update script for Windows (Task Scheduler)
 .env.example        Template for the tunnel token
 ```
 
@@ -108,6 +110,61 @@ docker compose up -d --build
 ```
 
 The `cloudflared` image is intentionally unpinned (`:latest` with `pull_policy: always`), so every `docker compose up -d` also pulls the newest cloudflared release.
+
+### Automatic nightly updates
+
+`update.sh` (Linux / macOS) and `update.ps1` (Windows) do a full update in one go:
+
+1. `git pull --ff-only` on the checked-out branch (skipped when a release tag is checked out)
+2. Rebuild the website image with `--pull`, so security fixes in the nginx base image are picked up
+3. `docker compose up -d`, which also pulls the newest cloudflared and restarts only the containers that changed
+4. Remove old, unused images
+
+You can also run the scripts by hand. If an update is already running, a new run skips itself. Run one manually first and check the output before you schedule it.
+
+#### Linux / macOS (cron)
+
+Make the script executable and test it:
+
+```bash
+chmod +x update.sh
+./update.sh
+```
+
+The user that runs it needs access to Docker (root, or a member of the `docker` group) and to the git checkout. Open that user's crontab:
+
+```bash
+crontab -e
+```
+
+Add this line to run the update every night at 04:00. Replace `/opt/gekophetweb.nl` with the full path to your checkout:
+
+```
+0 4 * * * /opt/gekophetweb.nl/update.sh >> /opt/gekophetweb.nl/update.log 2>&1
+```
+
+Check that it is scheduled with `crontab -l`. After the first night, read `update.log` to confirm it ran.
+
+#### Windows (Task Scheduler)
+
+Test the script first, from the project folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\update.ps1
+```
+
+Then register a daily task at 04:00. Run this in PowerShell from the project folder:
+
+```powershell
+$dir = (Get-Location).Path
+$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -Command `"& '$dir\update.ps1' *>> '$dir\update.log'`""
+$trigger = New-ScheduledTaskTrigger -Daily -At 4am
+Register-ScheduledTask -TaskName 'gekophetweb nightly update' -Action $action -Trigger $trigger -Description 'Pull and rebuild gekophetweb.nl'
+```
+
+Docker Desktop runs per user, so the task only runs while you are signed in to Windows. To test it right away, run `Start-ScheduledTask 'gekophetweb nightly update'` and then read `update.log`. To remove it, run `Unregister-ScheduledTask 'gekophetweb nightly update'`.
+
+`update.log` is in `.gitignore`. It grows over time, so delete it now and then.
 
 ## Common commands
 
