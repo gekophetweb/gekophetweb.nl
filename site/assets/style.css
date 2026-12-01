@@ -281,25 +281,6 @@ img { max-width: 100%; display: block; }
 .card .url span { transition: transform .2s; }
 .card:hover .url span { transform: translateX(4px); }
 
-/* ---------- About ---------- */
-.about {
-  border-top: 1px solid var(--line);
-}
-
-.about .wrap {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-}
-
-.about h2 {
-  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
-  margin: 0;
-  letter-spacing: -0.02em;
-}
-
-.about p { color: var(--muted); margin: 0 0 1em; }
-
 /* ---------- Legal pages ---------- */
 .legal { padding: 64px 0 80px; }
 
@@ -366,7 +347,7 @@ img { max-width: 100%; display: block; }
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .hero { padding: 56px 0 48px; }
-  .hero .wrap, .about .wrap { grid-template-columns: 1fr; gap: 32px; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 32px; }
   .hero-logo { order: -1; }
   .hero-logo img { width: min(240px, 70vw); }
   .projects { grid-template-columns: 1fr; }
