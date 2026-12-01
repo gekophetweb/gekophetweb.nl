@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    image: gekophetweb/website:latest
+    container_name: gekophetweb-web
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    # Only reachable from this machine for local testing; public traffic arrives via the tunnel.
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - web
+
+  cloudflared:
+    # Intentionally not version-locked: always track the latest cloudflared release.
+    image: cloudflare/cloudflared:latest
+    pull_policy: always
+    container_name: gekophetweb-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN:-} # set in .env
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - web
+
+networks:
+  web:
